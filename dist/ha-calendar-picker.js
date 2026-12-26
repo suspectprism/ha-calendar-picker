@@ -19,7 +19,7 @@
 //   rain_entity: sensor.rain_today   # optional — daily rainfall total (mm)
 //   rain_forecast_prefix: sensor.x   # optional — BoM <prefix>_rain_amount_min_N / _max_N
 
-const VERSION = "1.3.1";
+const VERSION = "1.3.2";
 
 const MONTHS = [
   "January","February","March","April","May","June",
@@ -137,8 +137,11 @@ class HaCalendarPicker extends HTMLElement {
 
   // ── Rainfall ──────────────────────────────────────────────────────────────
 
-  // Past days come from long-term statistics. For a total_increasing sensor
-  // that resets at midnight, a day's "change" is that day's rainfall.
+  // Past days come from long-term statistics, for a "rain today" sensor that
+  // resets at midnight:
+  //  - state_class total / total_increasing: the day's "change" is its rainfall
+  //  - state_class measurement: no "change" is recorded, so use the day's "max"
+  // (HA only returns the statistic types that exist for the sensor.)
   async _fetchRainHistory() {
     const id = this._cfg.rainEntity;
     if (!this._hass || !id) return;
@@ -152,11 +155,12 @@ class HaCalendarPicker extends HTMLElement {
         end_time:      end.toISOString(),
         statistic_ids: [id],
         period:        "day",
-        types:         ["change"],
+        types:         ["change", "max"],
       });
       const map = {};
       for (const row of resp?.[id] ?? []) {
-        if (row.change > 0) map[this._fmtDate(new Date(row.start))] = row.change;
+        const mm = row.change ?? row.max;
+        if (mm > 0) map[this._fmtDate(new Date(row.start))] = mm;
       }
       this._rainObserved = map;
     } catch (e) {
