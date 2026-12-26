@@ -147,7 +147,7 @@ Hover over a day to see the full forecast range and observed amount in millimetr
 
 ### Observed rainfall — `rain_entity`
 
-A sensor holding **today's rainfall total in mm, resetting to 0 at midnight**, with `state_class: total_increasing`. For example, a Weather Underground personal weather station via a REST sensor:
+A sensor holding **today's rainfall total in mm, resetting to 0 at midnight**, with `state_class: total_increasing` (preferred) or `measurement`. For example, a Weather Underground personal weather station via a REST sensor:
 
 ```yaml
 - name: "My Station Rainfall Today"
@@ -158,7 +158,7 @@ A sensor holding **today's rainfall total in mm, resetting to 0 at midnight**, w
   state_class: total_increasing
 ```
 
-Today's value is read live. Past days come from Home Assistant's long-term statistics, which are generated automatically for sensors with a `state_class` and kept indefinitely, so no helpers or extra entities are needed. History is only available from when `state_class` was first set on the sensor. To check that statistics are being recorded, search for the sensor in **Developer Tools → Statistics**.
+Today's value is read live. Past days come from Home Assistant's long-term statistics, which are generated automatically for sensors with a `state_class` and kept indefinitely, so no helpers or extra entities are needed. For a `total_increasing` (or `total`) sensor, each past day shows that day's `change`; for a `measurement` sensor, which has no `change` statistic, it shows the day's maximum, which equals the total for a value that resets at midnight. History is only available from when `state_class` was first set on the sensor. To check that statistics are being recorded, search for the sensor in **Developer Tools → Statistics**.
 
 ### Forecast rainfall — `rain_forecast_prefix`
 
